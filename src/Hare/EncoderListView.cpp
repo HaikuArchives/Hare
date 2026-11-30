@@ -138,17 +138,11 @@ EncoderListView::KeyDown(const char* bytes, int32 numBytes)
 	switch(byte)
 	{
 		case B_BACKSPACE:
-			// fallthrough
 		case B_DELETE:
 			{
-				for (int32 i = CountRows()-1; i >= 0; i--) {
-					BRow* currentrow = this->RowAt(i);
-					if (currentrow->IsSelected()) {
-						RemoveRow(currentrow);
-					}
-					// May need to add code to delete associated BRefRow?
-		        }
-	        }
+				BMessenger messenger(Parent());
+				messenger.SendMessage(REMOVE_MSG);
+			}
 			break;
 		default:
 			break;
