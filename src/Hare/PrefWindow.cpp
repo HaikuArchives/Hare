@@ -45,7 +45,12 @@ PrefWindow::MessageReceived(BMessage* message)
 			}
 			break;
 		case REVERT_PREFS: {
-				fileNamePatternTextControl->SetText(settings->PathPattern());
+				AEEncoder* encoder = settings->Encoder();
+				if (encoder) {
+					fileNamePatternTextControl->SetText(encoder->GetPattern());
+				} else {
+					fileNamePatternTextControl->SetText(settings->PathPattern());
+				}
 			}
 			break;
 		case ENCODER_PATTERN_PREFS: {
@@ -63,6 +68,7 @@ PrefWindow::MessageReceived(BMessage* message)
 void
 PrefWindow::InitWindow()
 {
+	AEEncoder* encoder = settings->Encoder();
 	BBox* fileNamePatternBox = new BBox("fileNamePatternBox");
 	fileNamePatternBox->SetLabel(FILE_NAME_PATTERN_BOX_LABEL);
 	
@@ -78,6 +84,9 @@ PrefWindow::InitWindow()
 	str = settings->PathPattern();
 	fileNamePatternTextControl = new BTextControl("fileNamePatternTextControl",
 													B_EMPTY_STRING, str, NULL);
+	if (encoder) {
+		fileNamePatternTextControl->SetText(encoder->GetPattern());
+	}
 
 	applyButton = new BButton("applyButton", APPLY_BTN,
 							  new BMessage(SAVE_PREFS));
