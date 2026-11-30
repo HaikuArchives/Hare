@@ -114,6 +114,7 @@ AppView::InitView()
 							   new BMessage(ENCODE_MSG));
 	cancelButton = new BButton("cancelButton", CANCEL_BTN,
 							   new BMessage(CANCEL_MSG));
+	cancelButton->SetEnabled(false);
 
 	listView = new EncoderListView();
 	listView->SetExplicitMinSize(BSize(0, 125));
@@ -842,7 +843,7 @@ AppView::EncodeThread(void* args)
 				view->statusBar->Reset(STATUS_LABEL, remaining.String());
 				view->editorView->SetEnabled(true);
 				view->encodeButton->SetEnabled(true);
-				view->cancelButton->SetEnabled(true);
+				view->cancelButton->SetEnabled(false);
 				view->Invalidate();
 				menuBar->SetEnabled(true);
 				menuBar->Invalidate();
@@ -867,7 +868,7 @@ AppView::EncodeThread(void* args)
 				view->statusBar->Reset(STATUS_LABEL, remaining.String());
 				view->editorView->SetEnabled(true);
 				view->encodeButton->SetEnabled(true);
-				view->cancelButton->SetEnabled(true);
+				view->cancelButton->SetEnabled(false);
 				view->Invalidate();
 				menuBar->SetEnabled(true);
 				menuBar->Invalidate();
@@ -891,7 +892,7 @@ AppView::EncodeThread(void* args)
 				view->statusBar->Reset(STATUS_LABEL, remaining.String());
 				view->editorView->SetEnabled(true);
 				view->encodeButton->SetEnabled(true);
-				view->cancelButton->SetEnabled(true);
+				view->cancelButton->SetEnabled(false);
 				view->Invalidate();
 				menuBar->SetEnabled(true);
 				menuBar->Invalidate();
@@ -916,7 +917,7 @@ AppView::EncodeThread(void* args)
 				view->statusBar->Reset(STATUS_LABEL, remaining.String());
 				view->editorView->SetEnabled(true);
 				view->encodeButton->SetEnabled(true);
-				view->cancelButton->SetEnabled(true);
+				view->cancelButton->SetEnabled(false);
 				view->Invalidate();
 				menuBar->SetEnabled(true);
 				menuBar->Invalidate();
@@ -938,7 +939,7 @@ AppView::EncodeThread(void* args)
 				view->statusBar->Reset(STATUS_LABEL, remaining.String());
 				view->editorView->SetEnabled(true);
 				view->encodeButton->SetEnabled(true);
-				view->cancelButton->SetEnabled(true);
+				view->cancelButton->SetEnabled(false);
 				view->Invalidate();
 				menuBar->SetEnabled(true);
 				menuBar->Invalidate();
@@ -1006,7 +1007,7 @@ AppView::EncodeThread(void* args)
 						view->statusBar->Reset(STATUS_LABEL, remaining.String());
 						view->editorView->SetEnabled(true);
 						view->encodeButton->SetEnabled(true);
-						view->cancelButton->SetEnabled(true);
+						view->cancelButton->SetEnabled(false);
 						view->Invalidate();
 						menuBar->SetEnabled(true);
 						menuBar->Invalidate();
@@ -1031,7 +1032,7 @@ AppView::EncodeThread(void* args)
 							view->statusBar->Reset(STATUS_LABEL, remaining.String());
 							view->editorView->SetEnabled(true);
 							view->encodeButton->SetEnabled(true);
-							view->cancelButton->SetEnabled(true);
+							view->cancelButton->SetEnabled(false);
 							view->Invalidate();
 							menuBar->SetEnabled(true);
 							menuBar->Invalidate();
@@ -1053,7 +1054,7 @@ AppView::EncodeThread(void* args)
 						view->statusBar->Reset(STATUS_LABEL, remaining.String());
 						view->editorView->SetEnabled(true);
 						view->encodeButton->SetEnabled(true);
-						view->cancelButton->SetEnabled(true);
+						view->cancelButton->SetEnabled(false);
 						view->Invalidate();
 						menuBar->SetEnabled(true);
 						menuBar->Invalidate();
@@ -1093,7 +1094,7 @@ AppView::EncodeThread(void* args)
 						view->statusBar->Reset(STATUS_LABEL, remaining.String());
 						view->editorView->SetEnabled(true);
 						view->encodeButton->SetEnabled(true);
-						view->cancelButton->SetEnabled(true);
+						view->cancelButton->SetEnabled(false);
 						view->Invalidate();
 						menuBar->SetEnabled(true);
 						menuBar->Invalidate();
@@ -1124,7 +1125,7 @@ AppView::EncodeThread(void* args)
 		view->statusBar->Reset(STATUS_LABEL, remaining.String());
 		view->editorView->SetEnabled(true);
 		view->encodeButton->SetEnabled(true);
-		view->cancelButton->SetEnabled(true);
+		view->cancelButton->SetEnabled(false);
 		view->Invalidate();
 		menuBar->SetEnabled(true);
 		menuBar->Invalidate();
