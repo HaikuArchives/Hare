@@ -858,7 +858,7 @@ AppView::EncodeThread(void* args)
 				remaining << 0;
 				view->statusBar->Reset(STATUS_LABEL, remaining.String());
 				view->editorView->SetEnabled(true);
-				view->encodeButton->SetEnabled(true);
+				view->encodeButton->SetEnabled(view->listView->CountRows() > 0);
 				view->cancelButton->SetEnabled(false);
 				view->Invalidate();
 				menuBar->SetEnabled(true);
@@ -883,7 +883,7 @@ AppView::EncodeThread(void* args)
 				remaining << 0;
 				view->statusBar->Reset(STATUS_LABEL, remaining.String());
 				view->editorView->SetEnabled(true);
-				view->encodeButton->SetEnabled(true);
+				view->encodeButton->SetEnabled(view->listView->CountRows() > 0);
 				view->cancelButton->SetEnabled(false);
 				view->Invalidate();
 				menuBar->SetEnabled(true);
@@ -907,7 +907,7 @@ AppView::EncodeThread(void* args)
 				remaining << 0;
 				view->statusBar->Reset(STATUS_LABEL, remaining.String());
 				view->editorView->SetEnabled(true);
-				view->encodeButton->SetEnabled(true);
+				view->encodeButton->SetEnabled(view->listView->CountRows() > 0);
 				view->cancelButton->SetEnabled(false);
 				view->Invalidate();
 				menuBar->SetEnabled(true);
@@ -932,7 +932,7 @@ AppView::EncodeThread(void* args)
 				remaining << 0;
 				view->statusBar->Reset(STATUS_LABEL, remaining.String());
 				view->editorView->SetEnabled(true);
-				view->encodeButton->SetEnabled(true);
+				view->encodeButton->SetEnabled(view->listView->CountRows() > 0);
 				view->cancelButton->SetEnabled(false);
 				view->Invalidate();
 				menuBar->SetEnabled(true);
@@ -954,7 +954,7 @@ AppView::EncodeThread(void* args)
 				remaining << 0;
 				view->statusBar->Reset(STATUS_LABEL, remaining.String());
 				view->editorView->SetEnabled(true);
-				view->encodeButton->SetEnabled(true);
+				view->encodeButton->SetEnabled(view->listView->CountRows() > 0);
 				view->cancelButton->SetEnabled(false);
 				view->Invalidate();
 				menuBar->SetEnabled(true);
@@ -1022,7 +1022,7 @@ AppView::EncodeThread(void* args)
 						remaining << 0;
 						view->statusBar->Reset(STATUS_LABEL, remaining.String());
 						view->editorView->SetEnabled(true);
-						view->encodeButton->SetEnabled(true);
+						view->encodeButton->SetEnabled(view->listView->CountRows() > 0);
 						view->cancelButton->SetEnabled(false);
 						view->Invalidate();
 						menuBar->SetEnabled(true);
@@ -1047,7 +1047,7 @@ AppView::EncodeThread(void* args)
 							remaining << 0;
 							view->statusBar->Reset(STATUS_LABEL, remaining.String());
 							view->editorView->SetEnabled(true);
-							view->encodeButton->SetEnabled(true);
+							view->encodeButton->SetEnabled(view->listView->CountRows() > 0);
 							view->cancelButton->SetEnabled(false);
 							view->Invalidate();
 							menuBar->SetEnabled(true);
@@ -1069,7 +1069,7 @@ AppView::EncodeThread(void* args)
 						remaining << 0;
 						view->statusBar->Reset(STATUS_LABEL, remaining.String());
 						view->editorView->SetEnabled(true);
-						view->encodeButton->SetEnabled(true);
+						view->encodeButton->SetEnabled(view->listView->CountRows() > 0);
 						view->cancelButton->SetEnabled(false);
 						view->Invalidate();
 						menuBar->SetEnabled(true);
@@ -1109,7 +1109,7 @@ AppView::EncodeThread(void* args)
 						remaining << 0;
 						view->statusBar->Reset(STATUS_LABEL, remaining.String());
 						view->editorView->SetEnabled(true);
-						view->encodeButton->SetEnabled(true);
+						view->encodeButton->SetEnabled(view->listView->CountRows() > 0);
 						view->cancelButton->SetEnabled(false);
 						view->Invalidate();
 						menuBar->SetEnabled(true);
@@ -1140,7 +1140,7 @@ AppView::EncodeThread(void* args)
 		remaining << 0;
 		view->statusBar->Reset(STATUS_LABEL, remaining.String());
 		view->editorView->SetEnabled(true);
-		view->encodeButton->SetEnabled(true);
+		view->encodeButton->SetEnabled(view->listView->CountRows() > 0);
 		view->cancelButton->SetEnabled(false);
 		view->Invalidate();
 		menuBar->SetEnabled(true);
