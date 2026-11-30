@@ -112,6 +112,7 @@ AppView::InitView()
 	
 	encodeButton = new BButton("encodeButton", ENCODE_BTN,
 							   new BMessage(ENCODE_MSG));
+	encodeButton->SetEnabled(false);
 	cancelButton = new BButton("cancelButton", CANCEL_BTN,
 							   new BMessage(CANCEL_MSG));
 	cancelButton->SetEnabled(false);
@@ -333,6 +334,9 @@ AppView::RefsReceived(BMessage* message)
 						}
 						InitializeColumn(row);
 						listView->AddRow(row);
+						if (settings->IsEncoding() == false) {
+							encodeButton->SetEnabled(true);
+						}
 						UnlockLooper();
 					}
 				}
@@ -582,6 +586,9 @@ AppView::RemoveNodeFromList(node_ref* ref)
 			}
 		}
 	}
+	if (listView->CountRows() == 0) {
+		encodeButton->SetEnabled(false);
+	}
 }
 
 void
@@ -608,6 +615,9 @@ AppView::RemoveDeviceItemsFromList(int32 device)
 		}
 	}
 
+	if (listView->CountRows() == 0) {
+		encodeButton->SetEnabled(false);
+	}
 	if (deleted && settings->IsEncoding()) {
 		(new BAlert(0, REMOVED_TXT, OK))->Go(0);
 		Cancel();
@@ -635,6 +645,12 @@ AppView::RemoveItemsFromList(void* args)
 				view->UnlockLooper();
 			}
 		}
+	}
+	if (view->LockLooper()) {
+		if (view->listView->CountRows() == 0) {
+			view->encodeButton->SetEnabled(false);
+		}
+		view->UnlockLooper();
 	}
 
 	return B_OK;
