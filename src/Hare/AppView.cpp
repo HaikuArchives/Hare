@@ -762,7 +762,7 @@ AppView::EncodeThread(void* args)
 	if (view->LockLooper()) {
 		view->editorView->SetEnabled(false);
 		view->encodeButton->SetEnabled(false);
-		view->cancelButton->SetEnabled(false);
+		view->cancelButton->SetEnabled(true);
 		view->Invalidate();
 		menuBar->SetEnabled(false);
 		menuBar->Invalidate();
