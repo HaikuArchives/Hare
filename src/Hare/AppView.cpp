@@ -221,6 +221,7 @@ AppView::MessageReceived(BMessage* message)
 		case APPLY_ATTRIBUTE_CHANGES:
 			ApplyAttributeChanges(message);
 			break;
+		case ENCODER_CHANGED:
 		case FILE_NAME_PATTERN_CHANGED: {
 				int32 numRows = listView->CountRows();
 				for (int i = 0; i < numRows; i++) {
