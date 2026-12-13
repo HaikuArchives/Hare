@@ -1,0 +1,194 @@
+#include "CDCacheCopy.h"
+
+#include <Directory.h>
+#include <Entry.h>
+#include <Errors.h>
+#include <FindDirectory.h>
+#include <Mime.h>
+#include <Node.h>
+#include <NodeInfo.h>
+#include <Path.h>
+#include <SupportDefs.h>
+#include <Volume.h>
+
+#include <fcntl.h>
+#include <fs_info.h>
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
+
+static bool
+CheckFreeSpace(const char* path, off_t bytesneeded)
+{
+	dev_t device = dev_for_path(path);
+	if (device < 0)
+		return false;
+	BVolume volume(device);
+	if (volume.InitCheck() != B_OK)
+		return false;
+	off_t freeBytes = volume.FreeBytes();
+	return (freeBytes > bytesneeded);
+}
+
+
+static bool
+GetMimeType(const char* path, char* mimetype) {
+	BNode node(path);
+	if (node.InitCheck() != B_OK) {
+		return false;
+	}
+	BNodeInfo nodeInfo(&node);
+	if (nodeInfo.InitCheck() != B_OK) {
+		return false;
+	}
+	if (nodeInfo.GetType(mimetype) != B_OK) {
+		update_mime_info(path, false, true, false);
+		if (nodeInfo.GetType(mimetype) != B_OK) {
+			return false;
+		}
+	}
+	return true;
+}
+
+
+static bool
+SetMimeType(const char* path, const char* mimetype) {
+	BNode node(path);
+	status_t status = node.InitCheck();
+	if (status != B_OK)
+		return false;
+
+	BNodeInfo nodeInfo(&node);
+	status = nodeInfo.InitCheck();
+	if (status != B_OK)
+		return false;
+
+	status = nodeInfo.SetType(mimetype);
+	if (status == B_OK) {
+		return true;
+	}
+	return false;
+}
+
+
+static bool
+IsOnCDDAVolume(const BPath& path) {
+	if (path.InitCheck() != B_OK)
+		return false;
+	dev_t device = dev_for_path(path.Path());
+	if (device < 0)
+		return false;
+	fs_info info;
+	if (fs_stat_dev(device, &info) != B_OK)
+		return false;
+	return strcmp(info.fsh_name, "cdda") == 0;
+}
+
+
+static bool
+IsExistingDir(const BPath& path)
+{
+	BEntry entry(path.Path(), true);
+	if (entry.InitCheck() != B_OK || !entry.Exists())
+		return false;
+	return entry.IsDirectory();
+}
+
+
+static status_t
+DeleteFile(const BPath& path) {
+	BEntry entry(path.Path());
+	if (!entry.Exists())
+		return B_ENTRY_NOT_FOUND;
+	status_t status = entry.Remove();
+	if (status != B_OK) {
+		fprintf(stderr, "Failed to delete %s: %s\n", path.Path(), strerror(status));
+	}
+	return status;
+}
+
+
+CDCacheCopy::CDCacheCopy(const char* inputfile) {
+	BPath targetFile;
+	BPath infilePath(inputfile);
+	ssize_t size;
+	ssize_t bytesWritten = 0;
+	const size_t kBufferSize = 4 * 65536;
+	CDCacheCopy::copycreated = false;
+	CDCacheCopy::status = B_ERROR;
+	char mimeType[B_MIME_TYPE_LENGTH];
+
+	if (!IsOnCDDAVolume(infilePath)) {
+		CDCacheCopy::pathtowavefile = infilePath;
+		CDCacheCopy::status = B_OK;
+		return;
+	}
+
+	if (find_directory(B_USER_CACHE_DIRECTORY, &targetFile) != B_OK) {
+		return;
+	}
+
+	targetFile.Append("Hare");
+	if (!IsExistingDir(targetFile.Path())) {
+		create_directory(targetFile.Path(), 0755);
+	}
+
+	off_t tracksize;
+	BNode node(inputfile);
+	if (node.GetSize(&tracksize) != B_OK) {
+		return;
+	}
+	if (CheckFreeSpace(targetFile.Path(), tracksize)) {
+		targetFile.Append(infilePath.Leaf());
+		if (!GetMimeType(inputfile, mimeType)) {
+			return;
+		}
+		int wavsource = open(inputfile, O_RDONLY, 0);
+		if (wavsource < 0) {
+			CDCacheCopy::status = B_ERROR;
+			return;
+		}
+		int wavtarget = open(targetFile.Path(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+		if (wavtarget < 0) {
+			close(wavsource);
+			CDCacheCopy::status = B_ERROR;
+			return;
+		}
+		uint8* buffer = new uint8[kBufferSize];
+		while ((size = read(wavsource, buffer, kBufferSize)) > 0) {
+			bytesWritten = write(wavtarget, buffer, size);
+			if (bytesWritten < 0) {
+				CDCacheCopy::status = B_IO_ERROR;
+				break;
+			}
+			if (bytesWritten < size) {
+				CDCacheCopy::status = B_IO_ERROR;
+				break;
+			}
+		}
+		close(wavsource);
+		close(wavtarget);
+		if ((bytesWritten < size) || (size < 0)) {
+			DeleteFile(targetFile.Path());
+		} else {
+			if (!SetMimeType(targetFile.Path(),mimeType)) {
+				DeleteFile(targetFile.Path());
+			} else {
+				CDCacheCopy::pathtowavefile = targetFile.Path();
+				CDCacheCopy::copycreated = true;
+				CDCacheCopy::status = B_OK;
+			}
+		}
+		delete[] buffer;
+	} else {
+		CDCacheCopy::status = B_DEVICE_FULL;
+		return;
+	}
+}
+
+
+CDCacheCopy::~CDCacheCopy() {
+	if (copycreated) {
+		DeleteFile(CDCacheCopy::pathtowavefile);
+	}
+}
