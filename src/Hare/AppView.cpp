@@ -43,6 +43,7 @@
 
 #include "AppDefs.h"
 #include "AppWindow.h"
+#include "CDCacheCopy.h"
 #include "CommandConstants.h"
 #include "CheckMark.h"
 #include "EditorView.h"
@@ -978,6 +979,16 @@ AppView::EncodeThread(void* args)
 			view->UnlockLooper();
 		}
 
+		CDCacheCopy cacheTrack(path.Path());
+		if (cacheTrack.InitCheck() != B_OK) {
+			PRINT(("ERROR: failed to create cached copy of CD track\n"));
+			BString msg("Error creating cached copy of CD track for: ");
+			msg << ref->name;
+			view->AbortEncoding(menuBar, encoder, msg);
+			return B_ERROR;
+		}
+		inputFile = cacheTrack.getpath();
+
 		BMessage encodeMessage(FSS_ENCODE);
 		encodeMessage.AddString("input file", inputFile);
 		encodeMessage.AddString("output file", outputFile);
@@ -1164,6 +1175,29 @@ AppView::Cancel()
 		}
 		cancelButton->SetEnabled(false);
 	}
+}
+
+void
+AppView::AbortEncoding(BMenuBar* menuBar, AEEncoder* encoder, BString msg)
+{
+	PRINT(("AppView::AbortEncoding(BMenuBar*, AEEncoder*, BString)\n"));
+
+	AlertUser(msg.String());
+	if (LockLooper()) {
+		BString remaining(STATUS_TRAILING_LABEL);
+		remaining << 0;
+		statusBar->Reset(STATUS_LABEL, remaining.String());
+		editorView->SetEnabled(true);
+		encodeButton->SetEnabled(listView->CountRows() > 0);
+		cancelButton->SetEnabled(false);
+		Invalidate();
+		menuBar->SetEnabled(true);
+		menuBar->Invalidate();
+		UnlockLooper();
+	}
+	settings->SetEncoding(false);
+	encoder->UninitEncoder();
+	system_beep(SYSTEM_BEEP_ENCODING_DONE);
 }
 
 void
