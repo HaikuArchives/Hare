@@ -24,6 +24,7 @@ SRCS = \
 	 src/Hare/Application.cpp  \
 	 src/Hare/AppView.cpp  \
 	 src/Hare/AppWindow.cpp  \
+	 src/Hare/CDCacheCopy.cpp  \
 	 src/Hare/CheckMark.cpp  \
 	 src/Hare/EditorView.cpp  \
 	 src/Hare/EncoderListView.cpp  \
