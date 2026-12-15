@@ -148,6 +148,11 @@ FFMPEGEncoder::Encode(BMessage* message) {
 
 	status_t err;
 	wait_for_thread(ffmpeg, &err);
+	if (err != B_OK) {
+		PRINT(("Error encoding file: %s\n", inputFile));
+		message->AddString("error", "ffmpeg could not encode this file.\n");
+		return B_ERROR;
+	}
 
 	WriteDetails(message);
 
