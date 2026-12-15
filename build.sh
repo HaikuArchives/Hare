@@ -10,6 +10,7 @@ make -f Makefile_Hare OBJ_DIR="objects_hare" $*
 echo "Moving final executable and encoders into dist folder"
 mkdir -p dist/add-ons
 cp -af objects_hare/Hare dist
+cp -af src/Encoders/FFMPEGEncoder/objects_encoder/FFMPEG-FLAC dist/add-ons
 cp -af src/Encoders/MP3GoGo/objects_encoder/MP3-GoGo dist/add-ons
 cp -af src/Encoders/MP3Lame/objects_encoder/MP3-Lame dist/add-ons
 cp -af src/Encoders/OGGEncoder/objects_encoder/OGG-Encoder dist/add-ons
