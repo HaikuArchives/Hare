@@ -1,4 +1,5 @@
-SUBDIRS := src/Encoders/MP3GoGo \
+SUBDIRS := src/Encoders/FFMPEGEncoder \
+		   src/Encoders/MP3GoGo \
 		   src/Encoders/MP3Lame \
 		   src/Encoders/OGGEncoder
 
