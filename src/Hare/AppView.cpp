@@ -980,9 +980,13 @@ AppView::EncodeThread(void* args)
 		}
 
 		CDCacheCopy cacheTrack(path.Path());
-		if (cacheTrack.InitCheck() != B_OK) {
+		status_t status = cacheTrack.InitCheck();
+		if (status != B_OK) {
 			PRINT(("ERROR: failed to create cached copy of CD track\n"));
 			BString msg("Error creating cached copy of CD track for: ");
+			if (status == B_DEVICE_FULL) {
+				msg = "Error: Not enough free space to create cached copy of CD track for: ";
+			}
 			msg << ref->name;
 			view->AbortEncoding(menuBar, encoder, msg);
 			return B_ERROR;
