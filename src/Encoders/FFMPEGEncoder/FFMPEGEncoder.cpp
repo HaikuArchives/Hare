@@ -353,13 +353,13 @@ FFMPEGEncoder::WriteDetails(BMessage* message) {
 	int32 status = B_OK;
 
 	const char* outputFile;
-	const char* artist;
-	const char* album;
-	const char* title;
-	const char* year;
-	const char* comment;
-	const char* track;
-	const char* genre;
+	const char* artist = NULL;
+	const char* album = NULL;
+	const char* title = NULL;
+	const char* year = NULL;
+	const char* comment = NULL;
+	const char* track = NULL;
+	const char* genre = NULL;
 
 	if (message->FindString("output file", &outputFile) != B_OK) {
 		return B_ERROR;
