@@ -11,7 +11,9 @@
 
 #include "RefRow.h"
 
+class AEEncoder;
 class BButton;
+class BMenuBar;
 class BMessage;
 class BRect;
 class BStatusBar;
@@ -41,6 +43,7 @@ private:
 	static int32 RemoveItemsFromList(void* args);
 	void Encode();
 	void Cancel();
+	void AbortEncoding(BMenuBar* menuBar, AEEncoder* encoder, BString msg);
 	void AlertUser(const char* message);
 	static int32 EncodeThread(void* args);
 	PrefWindow* prefWin;
