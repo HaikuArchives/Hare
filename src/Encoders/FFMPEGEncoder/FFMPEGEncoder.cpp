@@ -97,20 +97,23 @@ FFMPEGEncoder::Encode(BMessage* message) {
 	}
 
 	//set up arg list
-	int argc = 10;
+	int argc = 13;
 	const char* argv[argc+1];
 	argv[argc] = 0;
 
 	argv[0] = ffmpegPath;
 	argv[1] = "-nostdin";
 	argv[2] = "-y";
-	argv[3] = "-i";
-	argv[4] = inputFile;
-	argv[5] = "-compression_level";
-	argv[6] = compressionlevel;
-	argv[7] = "-f";
-	argv[8] = "flac";
-	argv[9] = outputFile;
+	argv[3] = "-progress";
+	argv[4] = "pipe:2";
+	argv[5] = "-nostats";
+	argv[6] = "-i";
+	argv[7] = inputFile;
+	argv[8] = "-compression_level";
+	argv[9] = compressionlevel;
+	argv[10] = "-f";
+	argv[11] = "flac";
+	argv[12] = outputFile;
 
 #ifdef DEBUG
 	{
@@ -286,12 +289,12 @@ FFMPEGEncoder::UpdateStatus(FILE* out, BMessenger* messenger) {
 
 	float prev = 0.0;
 	float curr = 0.0;
-	char buffer[8];
-	char begin_buf[2048];
-	unsigned char c = 0;
-	int i = 0;
-	bool save = false;
-	bool begin = false;
+	char linebuffer[2048];
+	double totalseconds = 0;
+	int64 microseconds = 0;
+	int hours = 0;
+	int minutes = 0;
+	double seconds = 0.0;
 
 	while (1) {
 		if (CheckForCancel()) {
@@ -299,49 +302,44 @@ FFMPEGEncoder::UpdateStatus(FILE* out, BMessenger* messenger) {
 			return FSS_CANCEL_ENCODING;
 		}
 
-		if (feof(out)) {
-			PRINT(("ERROR IN ENCODING STREAM - EOF ENCOUNTERED\n"));
+		if (fgets(linebuffer, 2048, out) == NULL) {
+			PRINT(("EOF or read error.\n"));
 			return B_ERROR;
 		}
 
-		if (ferror(out)) {
-			PRINT(("ERROR IN ENCODING STREAM\n"));
-			return B_ERROR;
-		}
-
-		c = fgetc(out);
-		if (!begin) {
-			if (c == ' ') {
-				begin_buf[i] = 0;
-				if (strcmp(begin_buf, "ETA") == 0) {
-					begin = true;
-				}
-				i = 0;
-			} else {
-				begin_buf[i] = c;
-				i++;
+		if ((strncmp(linebuffer, "  Duration:", 11) == 0) && (totalseconds == 0)) {
+			int parsed = sscanf(&linebuffer[12], "%d:%d:%lf", &hours, &minutes, &seconds);
+			if (parsed == 3) {
+				totalseconds = hours * 3600 + minutes * 60 + seconds;
 			}
-		} else {
-			if (c == '(') {
-				save = true;
-				i = 0;
-			} else if (c == '%') {
-				save = false;
-				buffer[i] = 0;
-				prev = curr;
-				curr = atoi(buffer);
+		}
+
+		if (strncmp(linebuffer, "out_time_us=", 12) == 0) {
+			if (isdigit(linebuffer[12])) {
+				microseconds = strtoll(&linebuffer[12], NULL, 10);
+				if ((totalseconds > 0) && (microseconds > 0)) {
+					curr = (microseconds / 1000000.0 / totalseconds) * 100;
+				}
+			}
+			if (curr > 100) {
+				curr = 100;
+			}
+
+			if (curr > prev) {
 				BMessage updateMsg(B_UPDATE_STATUS_BAR);
-				updateMsg.AddFloat("delta", (curr - prev));
+				updateMsg.AddFloat("delta", curr - prev);
 				messenger->SendMessage(&updateMsg);
-				if (curr > 99) {
-					break;
-				}
-			} else if (save) {
-				if (isdigit(c) || c == '.') {
-					buffer[i] = c;
-					i++;
-				}
+				prev = curr;
 			}
+		}
+
+		if (strncmp(linebuffer, "progress=end", 12) == 0) {
+			if (prev < 100) {
+				BMessage updateMsg(B_UPDATE_STATUS_BAR);
+				updateMsg.AddFloat("delta", 100 - prev);
+				messenger->SendMessage(&updateMsg);
+			}
+			break;
 		}
 	}
 	PRINT(("DONE ENCODING\n"));
