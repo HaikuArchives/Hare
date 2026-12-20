@@ -8,6 +8,7 @@ class CDCacheCopy {
 public:
 	CDCacheCopy(const char* infile);
 	~CDCacheCopy();
+	static status_t ClearCacheDirectory();
 	status_t InitCheck() const { return status; }
 	const char* getpath() const { return pathtowavefile.Path(); }
 private:
