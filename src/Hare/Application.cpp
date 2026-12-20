@@ -8,6 +8,7 @@
 
 #include "AppDefs.h"
 #include "AppWindow.h"
+#include "CDCacheCopy.h"
 #include "CommandConstants.h"
 #include "GUIStrings.h"
 #include "Settings.h"
@@ -19,6 +20,8 @@ Application::Application()
 	PRINT(("Application::Application()\n"));
 
 	add_system_beep_event(SYSTEM_BEEP_ENCODING_DONE);
+
+	CDCacheCopy::ClearCacheDirectory();
 
 	window = AppWindow::GetInstance();
 	window->Show();

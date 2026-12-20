@@ -1,13 +1,16 @@
 #include "CDCacheCopy.h"
+#include "AppDefs.h"
 
 #include <Directory.h>
 #include <Entry.h>
 #include <Errors.h>
 #include <FindDirectory.h>
+#include <List.h>
 #include <Mime.h>
 #include <Node.h>
 #include <NodeInfo.h>
 #include <Path.h>
+#include <Roster.h>
 #include <SupportDefs.h>
 #include <Volume.h>
 
@@ -105,6 +108,42 @@ DeleteFile(const BPath& path) {
 		fprintf(stderr, "Failed to delete %s: %s\n", path.Path(), strerror(status));
 	}
 	return status;
+}
+
+
+static int
+InstancesRunning(const char* signature) {
+	BList teamList;
+	be_roster->GetAppList(signature, &teamList);
+	return teamList.CountItems();
+}
+
+
+status_t
+CDCacheCopy::ClearCacheDirectory() {
+	BPath hareCacheDir;
+	BPath filetodelete;
+	if (find_directory(B_USER_CACHE_DIRECTORY, &hareCacheDir) == B_OK) {
+		hareCacheDir.Append("Hare");
+		// Only delete left over cache files if this is the only instance running
+		if (InstancesRunning(SIGNATURE) == 1) {
+			BDirectory dir(hareCacheDir.Path());
+			status_t status = dir.InitCheck();
+			if (status != B_OK) {
+				return status;
+			}
+			BEntry entry;
+			while (dir.GetNextEntry(&entry) == B_OK) {
+				// Skip subdirectories; remove only files and symlinks
+				if (!entry.IsDirectory()) {
+					if (entry.GetPath(&filetodelete) == B_OK) {
+						DeleteFile(filetodelete);
+					}
+				}
+			}
+		}
+	}
+	return B_OK;
 }
 
 
