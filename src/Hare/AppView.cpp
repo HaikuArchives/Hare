@@ -980,6 +980,7 @@ AppView::EncodeThread(void* args)
 		}
 
 		CDCacheCopy cacheTrack(path.Path());
+		cacheTrack.Copy();
 		status_t status = cacheTrack.InitCheck();
 		if (status != B_OK) {
 			PRINT(("ERROR: failed to create cached copy of CD track\n"));

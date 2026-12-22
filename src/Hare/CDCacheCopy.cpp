@@ -147,18 +147,65 @@ CDCacheCopy::ClearCacheDirectory() {
 }
 
 
-CDCacheCopy::CDCacheCopy(const char* inputfile) {
-	BPath targetFile;
-	BPath infilePath(inputfile);
+void
+CDCacheCopy::Copy() {
 	ssize_t size;
 	ssize_t bytesWritten = 0;
 	const size_t kBufferSize = 4 * 65536;
-	CDCacheCopy::copycreated = false;
-	CDCacheCopy::status = B_ERROR;
-	char mimeType[B_MIME_TYPE_LENGTH];
 
-	if (!IsOnCDDAVolume(infilePath)) {
-		CDCacheCopy::pathtowavefile = infilePath;
+	if (!needscopy) {
+		return;
+	}
+
+	int wavsource = open(CDCacheCopy::infilePath.Path(), O_RDONLY, 0);
+	if (wavsource < 0) {
+		CDCacheCopy::status = B_ERROR;
+		return;
+	}
+
+	int wavtarget = open(targetFile.Path(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+	if (wavtarget < 0) {
+		close(wavsource);
+		CDCacheCopy::status = B_ERROR;
+		return;
+	}
+	uint8* buffer = new uint8[kBufferSize];
+	while ((size = read(wavsource, buffer, kBufferSize)) > 0) {
+		bytesWritten = write(wavtarget, buffer, size);
+		if (bytesWritten < 0) {
+			CDCacheCopy::status = B_IO_ERROR;
+			break;
+		}
+		if (bytesWritten < size) {
+			CDCacheCopy::status = B_IO_ERROR;
+			break;
+		}
+	}
+	close(wavsource);
+	close(wavtarget);
+	if ((bytesWritten < size) || (size < 0)) {
+		DeleteFile(targetFile.Path());
+	} else {
+		if (!SetMimeType(targetFile.Path(),mimeType)) {
+			DeleteFile(targetFile.Path());
+		} else {
+			CDCacheCopy::pathtowavefile = targetFile.Path();
+			CDCacheCopy::copycreated = true;
+			CDCacheCopy::status = B_OK;
+		}
+	}
+	delete[] buffer;
+}
+
+
+CDCacheCopy::CDCacheCopy(const char* inputfile) {
+	CDCacheCopy::copycreated = false;
+	needscopy = false;
+	CDCacheCopy::status = B_ERROR;
+	CDCacheCopy::infilePath.SetTo(inputfile);
+
+	if (!IsOnCDDAVolume(CDCacheCopy::infilePath)) {
+		CDCacheCopy::pathtowavefile = CDCacheCopy::infilePath;
 		CDCacheCopy::status = B_OK;
 		return;
 	}
@@ -177,52 +224,15 @@ CDCacheCopy::CDCacheCopy(const char* inputfile) {
 	if (node.GetSize(&tracksize) != B_OK) {
 		return;
 	}
-	if (CheckFreeSpace(targetFile.Path(), tracksize)) {
-		targetFile.Append(infilePath.Leaf());
-		if (!GetMimeType(inputfile, mimeType)) {
-			return;
-		}
-		int wavsource = open(inputfile, O_RDONLY, 0);
-		if (wavsource < 0) {
-			CDCacheCopy::status = B_ERROR;
-			return;
-		}
-		int wavtarget = open(targetFile.Path(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
-		if (wavtarget < 0) {
-			close(wavsource);
-			CDCacheCopy::status = B_ERROR;
-			return;
-		}
-		uint8* buffer = new uint8[kBufferSize];
-		while ((size = read(wavsource, buffer, kBufferSize)) > 0) {
-			bytesWritten = write(wavtarget, buffer, size);
-			if (bytesWritten < 0) {
-				CDCacheCopy::status = B_IO_ERROR;
-				break;
-			}
-			if (bytesWritten < size) {
-				CDCacheCopy::status = B_IO_ERROR;
-				break;
-			}
-		}
-		close(wavsource);
-		close(wavtarget);
-		if ((bytesWritten < size) || (size < 0)) {
-			DeleteFile(targetFile.Path());
-		} else {
-			if (!SetMimeType(targetFile.Path(),mimeType)) {
-				DeleteFile(targetFile.Path());
-			} else {
-				CDCacheCopy::pathtowavefile = targetFile.Path();
-				CDCacheCopy::copycreated = true;
-				CDCacheCopy::status = B_OK;
-			}
-		}
-		delete[] buffer;
-	} else {
+	if (!CheckFreeSpace(targetFile.Path(), tracksize)) {
 		CDCacheCopy::status = B_DEVICE_FULL;
 		return;
 	}
+	targetFile.Append(infilePath.Leaf());
+	if (!GetMimeType(inputfile, mimeType)) {
+		return;
+	}
+	needscopy = true;
 }
 
 
