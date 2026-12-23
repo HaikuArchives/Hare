@@ -44,6 +44,7 @@ private:
 	void Encode();
 	void Cancel();
 	void AbortEncoding(BMenuBar* menuBar, AEEncoder* encoder, BString msg);
+	void EndEncoding(BMenuBar* menuBar, AEEncoder* encoder);
 	void AlertUser(const char* message);
 	static int32 EncodeThread(void* args);
 	PrefWindow* prefWin;
