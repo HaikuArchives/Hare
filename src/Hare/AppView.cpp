@@ -1202,6 +1202,14 @@ AppView::AbortEncoding(BMenuBar* menuBar, AEEncoder* encoder, BString msg)
 	PRINT(("AppView::AbortEncoding(BMenuBar*, AEEncoder*, BString)\n"));
 
 	AlertUser(msg.String());
+	EndEncoding(menuBar, encoder);
+}
+
+void
+AppView::EndEncoding(BMenuBar* menuBar, AEEncoder* encoder)
+{
+	PRINT(("AppView::EndEncoding(BMenuBar*, AEEncoder*)\n"));
+
 	if (LockLooper()) {
 		BString remaining(STATUS_TRAILING_LABEL);
 		remaining << 0;
