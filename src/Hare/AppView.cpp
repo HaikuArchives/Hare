@@ -1108,19 +1108,7 @@ AppView::EncodeThread(void* args)
 					}
 					settings->SetEncoding(false);
 					encoder->UninitEncoder();
-					BEntry outputEntry(outputFile);
-					outputEntry.Remove();
-					while (1) {
-						BDirectory directory(outputParent.Path());
-						if (directory.CountEntries() > 0) {
-							break;
-						}
-						directory.Unset();
-						BEntry dirEntry(outputParent.Path());
-						dirEntry.Remove();
-						dirEntry.Unset();
-						outputParent.GetParent(&outputParent);
-					}
+					view->RemoveOutputs(outputFile, outputParent);
 					system_beep(SYSTEM_BEEP_ENCODING_DONE);
 				}
 				return B_OK;
@@ -1180,6 +1168,26 @@ AppView::EncodeThread(void* args)
 
 	system_beep(SYSTEM_BEEP_ENCODING_DONE);
 	return B_OK;
+}
+
+void
+AppView::RemoveOutputs(const char* outputFile, BPath outputParent)
+{
+	PRINT(("AppView::RemoveOutputs(const char*, BPath)\n"));
+
+	BEntry outputEntry(outputFile);
+	outputEntry.Remove();
+	while (1) {
+		BDirectory directory(outputParent.Path());
+		if (directory.CountEntries() > 0) {
+			break;
+		}
+		directory.Unset();
+		BEntry dirEntry(outputParent.Path());
+		dirEntry.Remove();
+		dirEntry.Unset();
+		outputParent.GetParent(&outputParent);
+	}
 }
 
 void
