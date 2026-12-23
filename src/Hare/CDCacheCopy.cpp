@@ -6,6 +6,8 @@
 #include <Errors.h>
 #include <FindDirectory.h>
 #include <List.h>
+#include <Message.h>
+#include <Messenger.h>
 #include <Mime.h>
 #include <Node.h>
 #include <NodeInfo.h>
@@ -148,9 +150,12 @@ CDCacheCopy::ClearCacheDirectory() {
 
 
 void
-CDCacheCopy::Copy() {
+CDCacheCopy::Copy(BMessenger statusBarMessenger) {
 	ssize_t size;
 	ssize_t bytesWritten = 0;
+	off_t totalBytesWritten = 0;
+	ssize_t prev = 0;
+	ssize_t curr = 0;
 	const size_t kBufferSize = 4 * 65536;
 
 	if (!needscopy) {
@@ -176,10 +181,22 @@ CDCacheCopy::Copy() {
 			CDCacheCopy::status = B_IO_ERROR;
 			break;
 		}
+		totalBytesWritten += bytesWritten;
+		if (bytesWritten > 0) {
+			BMessage updateMsg(B_UPDATE_STATUS_BAR);
+			if (CDCacheCopy::tracksize != 0) {
+				curr = (totalBytesWritten * 100) / (CDCacheCopy::tracksize);
+			}
+			if (curr != prev) {
+				updateMsg.AddFloat("delta", (curr - prev));
+				statusBarMessenger.SendMessage(&updateMsg);
+			}
+		}
 		if (bytesWritten < size) {
 			CDCacheCopy::status = B_IO_ERROR;
 			break;
 		}
+		prev = curr;
 	}
 	close(wavsource);
 	close(wavtarget);
@@ -219,7 +236,6 @@ CDCacheCopy::CDCacheCopy(const char* inputfile) {
 		create_directory(targetFile.Path(), 0755);
 	}
 
-	off_t tracksize;
 	BNode node(inputfile);
 	if (node.GetSize(&tracksize) != B_OK) {
 		return;

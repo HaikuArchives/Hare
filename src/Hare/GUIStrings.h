@@ -13,6 +13,7 @@
 #define REVERT_BTN "Revert"
 #define ENCODER_PATTERN_BTN "Use Encoder Pattern"
 
+#define STATUS_RIP_LABEL "Ripping Song: "
 #define STATUS_LABEL "Encoding Song: "
 #define STATUS_TRAILING_LABEL "Songs Remaining: "
 

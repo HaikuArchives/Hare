@@ -970,8 +970,13 @@ AppView::EncodeThread(void* args)
 
 		const char* inputFile = path.Path();
 
+		CDCacheCopy cacheTrack(path.Path());
+
 		if (view->LockLooper()) {
 			BString encoding(STATUS_LABEL);
+			if (cacheTrack.NeedsToCopy()) {
+				encoding = STATUS_RIP_LABEL;
+			}
 			encoding << path.Leaf();
 			BString remaining(STATUS_TRAILING_LABEL);
 			remaining << (numRows - i);
@@ -979,8 +984,7 @@ AppView::EncodeThread(void* args)
 			view->UnlockLooper();
 		}
 
-		CDCacheCopy cacheTrack(path.Path());
-		cacheTrack.Copy();
+		cacheTrack.Copy(statusBarMessenger);
 		status_t status = cacheTrack.InitCheck();
 		if (status != B_OK) {
 			PRINT(("ERROR: failed to create cached copy of CD track\n"));
@@ -991,6 +995,16 @@ AppView::EncodeThread(void* args)
 			msg << ref->name;
 			view->AbortEncoding(menuBar, encoder, msg);
 			return B_ERROR;
+		}
+		if (cacheTrack.NeedsToCopy()) {
+			if (view->LockLooper()) {
+				BString encoding(STATUS_LABEL);
+				encoding << path.Leaf();
+				BString remaining(STATUS_TRAILING_LABEL);
+				remaining << (numRows - i);
+				view->statusBar->Reset(encoding.String(), remaining.String());
+				view->UnlockLooper();
+			}
 		}
 		inputFile = cacheTrack.getpath();
 
