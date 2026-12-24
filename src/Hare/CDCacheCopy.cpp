@@ -1,4 +1,5 @@
 #include "CDCacheCopy.h"
+#include "AEEncoder.h"
 #include "AppDefs.h"
 
 #include <Directory.h>
@@ -176,6 +177,16 @@ CDCacheCopy::Copy(BMessenger statusBarMessenger) {
 	}
 	uint8* buffer = new uint8[kBufferSize];
 	while ((size = read(wavsource, buffer, kBufferSize)) > 0) {
+		thread_id cachecopy = find_thread("_Encoder_");
+		if (has_data(cachecopy)) {
+			thread_id sender;
+			int32 code = receive_data(&sender, 0, 0);
+			if (code == FSS_CANCEL_ENCODING) {
+				CDCacheCopy::status = B_CANCELED;
+				break;
+			}
+		}
+
 		bytesWritten = write(wavtarget, buffer, size);
 		if (bytesWritten < 0) {
 			CDCacheCopy::status = B_IO_ERROR;
@@ -200,7 +211,8 @@ CDCacheCopy::Copy(BMessenger statusBarMessenger) {
 	}
 	close(wavsource);
 	close(wavtarget);
-	if ((bytesWritten < size) || (size < 0)) {
+	if ((CDCacheCopy::status == B_CANCELED) ||
+			(bytesWritten < size) || (size < 0)) {
 		DeleteFile(targetFile.Path());
 	} else {
 		if (!SetMimeType(targetFile.Path(),mimeType)) {
