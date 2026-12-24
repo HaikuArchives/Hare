@@ -921,6 +921,9 @@ AppView::EncodeThread(void* args)
 			return B_ERROR;
 		}
 		outputFile = outputPath.Path();
+		BEntry outputFileEntry(outputFile);
+		bool outputFileExisted = outputFileEntry.Exists();
+
 		BPath outputParent;
 		outputPath.GetParent(&outputParent);
 		if (outputParent.InitCheck() != B_OK) {
@@ -986,6 +989,13 @@ AppView::EncodeThread(void* args)
 
 		cacheTrack.Copy(statusBarMessenger);
 		status_t status = cacheTrack.InitCheck();
+		if (status == B_CANCELED) {
+			view->EndEncoding(menuBar, encoder);
+			if (!outputFileExisted) {
+				view->RemoveOutputs(outputFile, outputParent);
+			}
+			return B_OK;
+		}
 		if (status != B_OK) {
 			PRINT(("ERROR: failed to create cached copy of CD track\n"));
 			BString msg("Error creating cached copy of CD track for: ");
