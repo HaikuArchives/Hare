@@ -15,6 +15,7 @@ class AEEncoder;
 class BButton;
 class BMenuBar;
 class BMessage;
+class BPath;
 class BRect;
 class BStatusBar;
 class BStringView;
@@ -37,6 +38,7 @@ private:
 	void ApplyAttributeChanges(BMessage* message);
 	void RemoveNodeFromList(node_ref* ref);
 	void RemoveDeviceItemsFromList(int32 device);
+	void RemoveOutputs(const char* outputFile, BPath outputParent);
 	BString ReplaceInvalidFileChars(BString filestr, int32 swaptype);
 	int32 UpdateItem(BMessage* message);
 	static int32 RefsRecievedWrapper(void* args);
@@ -44,6 +46,7 @@ private:
 	void Encode();
 	void Cancel();
 	void AbortEncoding(BMenuBar* menuBar, AEEncoder* encoder, BString msg);
+	void EndEncoding(BMenuBar* menuBar, AEEncoder* encoder);
 	void AlertUser(const char* message);
 	static int32 EncodeThread(void* args);
 	PrefWindow* prefWin;

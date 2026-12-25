@@ -921,6 +921,9 @@ AppView::EncodeThread(void* args)
 			return B_ERROR;
 		}
 		outputFile = outputPath.Path();
+		BEntry outputFileEntry(outputFile);
+		bool outputFileExisted = outputFileEntry.Exists();
+
 		BPath outputParent;
 		outputPath.GetParent(&outputParent);
 		if (outputParent.InitCheck() != B_OK) {
@@ -970,8 +973,13 @@ AppView::EncodeThread(void* args)
 
 		const char* inputFile = path.Path();
 
+		CDCacheCopy cacheTrack(path.Path());
+
 		if (view->LockLooper()) {
 			BString encoding(STATUS_LABEL);
+			if (cacheTrack.NeedsToCopy()) {
+				encoding = STATUS_RIP_LABEL;
+			}
 			encoding << path.Leaf();
 			BString remaining(STATUS_TRAILING_LABEL);
 			remaining << (numRows - i);
@@ -979,8 +987,15 @@ AppView::EncodeThread(void* args)
 			view->UnlockLooper();
 		}
 
-		CDCacheCopy cacheTrack(path.Path());
+		cacheTrack.Copy(statusBarMessenger);
 		status_t status = cacheTrack.InitCheck();
+		if (status == B_CANCELED) {
+			view->EndEncoding(menuBar, encoder);
+			if (!outputFileExisted) {
+				view->RemoveOutputs(outputFile, outputParent);
+			}
+			return B_OK;
+		}
 		if (status != B_OK) {
 			PRINT(("ERROR: failed to create cached copy of CD track\n"));
 			BString msg("Error creating cached copy of CD track for: ");
@@ -990,6 +1005,16 @@ AppView::EncodeThread(void* args)
 			msg << ref->name;
 			view->AbortEncoding(menuBar, encoder, msg);
 			return B_ERROR;
+		}
+		if (cacheTrack.NeedsToCopy()) {
+			if (view->LockLooper()) {
+				BString encoding(STATUS_LABEL);
+				encoding << path.Leaf();
+				BString remaining(STATUS_TRAILING_LABEL);
+				remaining << (numRows - i);
+				view->statusBar->Reset(encoding.String(), remaining.String());
+				view->UnlockLooper();
+			}
 		}
 		inputFile = cacheTrack.getpath();
 
@@ -1093,19 +1118,7 @@ AppView::EncodeThread(void* args)
 					}
 					settings->SetEncoding(false);
 					encoder->UninitEncoder();
-					BEntry outputEntry(outputFile);
-					outputEntry.Remove();
-					while (1) {
-						BDirectory directory(outputParent.Path());
-						if (directory.CountEntries() > 0) {
-							break;
-						}
-						directory.Unset();
-						BEntry dirEntry(outputParent.Path());
-						dirEntry.Remove();
-						dirEntry.Unset();
-						outputParent.GetParent(&outputParent);
-					}
+					view->RemoveOutputs(outputFile, outputParent);
 					system_beep(SYSTEM_BEEP_ENCODING_DONE);
 				}
 				return B_OK;
@@ -1168,6 +1181,26 @@ AppView::EncodeThread(void* args)
 }
 
 void
+AppView::RemoveOutputs(const char* outputFile, BPath outputParent)
+{
+	PRINT(("AppView::RemoveOutputs(const char*, BPath)\n"));
+
+	BEntry outputEntry(outputFile);
+	outputEntry.Remove();
+	while (1) {
+		BDirectory directory(outputParent.Path());
+		if (directory.CountEntries() > 0) {
+			break;
+		}
+		directory.Unset();
+		BEntry dirEntry(outputParent.Path());
+		dirEntry.Remove();
+		dirEntry.Unset();
+		outputParent.GetParent(&outputParent);
+	}
+}
+
+void
 AppView::Cancel()
 {
 	PRINT(("AppView::Cancel()\n"));
@@ -1187,6 +1220,14 @@ AppView::AbortEncoding(BMenuBar* menuBar, AEEncoder* encoder, BString msg)
 	PRINT(("AppView::AbortEncoding(BMenuBar*, AEEncoder*, BString)\n"));
 
 	AlertUser(msg.String());
+	EndEncoding(menuBar, encoder);
+}
+
+void
+AppView::EndEncoding(BMenuBar* menuBar, AEEncoder* encoder)
+{
+	PRINT(("AppView::EndEncoding(BMenuBar*, AEEncoder*)\n"));
+
 	if (LockLooper()) {
 		BString remaining(STATUS_TRAILING_LABEL);
 		remaining << 0;
