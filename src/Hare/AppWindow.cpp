@@ -43,7 +43,15 @@ AppWindow::AppWindow()
 	PRINT(("AppWindow::AppWindow()\n"));
 
 	InitWindow();
-	CenterOnScreen();
+
+	BRect savedrect = settings->WindowFrame();
+	if (savedrect.IsValid()) {
+		ResizeTo(savedrect.Width(), savedrect.Height());
+		MoveTo(savedrect.LeftTop());
+		MoveOnScreen(B_MOVE_IF_PARTIALLY_OFFSCREEN);
+	} else {
+		CenterOnScreen();
+	}
 }
 
 AppWindow::~AppWindow()
@@ -53,7 +61,7 @@ AppWindow::~AppWindow()
 	stop_watching(this);
 	delete volumes;
 
-//	settings->SetWindowFrame(Frame());
+	settings->SetWindowFrame(Frame());
 }
 
 void

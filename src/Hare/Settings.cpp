@@ -32,7 +32,7 @@ Settings::Settings()
 {
 	PRINT(("Settings::Settings()\n"));
 
-//	windowFrame = BRect(50, 50, 50, 50);
+	windowFrame = BRect();
 	encoding = false;
 	encoder = NULL;
 	strcpy(encoderName, DEFAULT_ENCODER);
@@ -57,13 +57,12 @@ Settings::Settings(BMessage* archive)
 
 	status_t status;
 	BString tmp;
-/*
+
 	status = archive->FindRect("windowFrame", &windowFrame);
 	if (status != B_OK) {
 		PRINT(("Error loading WINDOW_FRAME"));
-		windowFrame = BRect(50, 50, 50, 50);
+		windowFrame = BRect();
 	}
-*/
 
 	status = archive->FindMessage("columnsState", &columnsState);
 	if (status != B_OK) {
@@ -137,11 +136,9 @@ Settings::Archive(BMessage* archive, bool deep) const
 	status_t status = B_OK;
 
 	status = BArchivable::Archive(archive, deep);
-/*
 	if (status == B_OK) {
 		status = archive->AddRect("windowFrame", windowFrame);
 	}
-*/
 	if (status == B_OK) {
 		status = archive->AddString("encoderName", encoderName);
 	}
@@ -210,7 +207,7 @@ Settings::ColumnsState()
 {
 	return &columnsState;
 }
-/*
+
 BRect
 Settings::WindowFrame()
 {
@@ -222,7 +219,7 @@ Settings::SetWindowFrame(BRect value)
 {
 	windowFrame = value;
 }
-*/
+
 bool
 Settings::IsEncoding()
 {
