@@ -6,6 +6,7 @@
 #define __PREFERENCES_H__
 
 #include <Archivable.h>
+#include <Rect.h>
 
 #include "CommandConstants.h"
 
@@ -23,10 +24,8 @@ public:
 
 	static void OpenSettings();
 	void SaveSettings();
-/*
 	BRect WindowFrame();
 	void SetWindowFrame(BRect value);
-*/
 	bool IsEncoding();
 	void SetEncoding(bool value);
 
@@ -46,7 +45,7 @@ public:
 
 	void PrintToStream();
 private:
-//	BRect windowFrame;
+	BRect windowFrame;
 	bool encoding;
 	AEEncoder* encoder;
 	char encoderName[B_FILE_NAME_LENGTH];
