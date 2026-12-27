@@ -853,22 +853,7 @@ AppView::EncodeThread(void* args)
 			PRINT(("ERROR: entry failed InitCheck()\n"));
 			BString msg("Error opening file: ");
 			msg << ref->name;
-			view->AlertUser(msg.String());
-			if (view->LockLooper()) {
-				BString remaining(STATUS_TRAILING_LABEL);
-				remaining << 0;
-				view->statusBar->Reset(STATUS_LABEL, remaining.String());
-				view->editorView->SetEnabled(true);
-				view->encodeButton->SetEnabled(view->listView->CountRows() > 0);
-				view->cancelButton->SetEnabled(false);
-				view->Invalidate();
-				menuBar->SetEnabled(true);
-				menuBar->Invalidate();
-				view->UnlockLooper();
-			}
-			settings->SetEncoding(false);
-			encoder->UninitEncoder();
-			system_beep(SYSTEM_BEEP_ENCODING_DONE);
+			view->AbortEncoding(menuBar, encoder, msg);
 			return B_ERROR;
 		}
 
@@ -878,22 +863,7 @@ AppView::EncodeThread(void* args)
 			PRINT(("ERROR: path failed InitCheck()\n"));
 			BString msg("Error opening file: ");
 			msg << ref->name;
-			view->AlertUser(msg.String());
-			if (view->LockLooper()) {
-				BString remaining(STATUS_TRAILING_LABEL);
-				remaining << 0;
-				view->statusBar->Reset(STATUS_LABEL, remaining.String());
-				view->editorView->SetEnabled(true);
-				view->encodeButton->SetEnabled(view->listView->CountRows() > 0);
-				view->cancelButton->SetEnabled(false);
-				view->Invalidate();
-				menuBar->SetEnabled(true);
-				menuBar->Invalidate();
-				view->UnlockLooper();
-			}
-			settings->SetEncoding(false);
-			encoder->UninitEncoder();
-			system_beep(SYSTEM_BEEP_ENCODING_DONE);
+			view->AbortEncoding(menuBar, encoder, msg);
 			return B_ERROR;
 		}
 
@@ -902,22 +872,7 @@ AppView::EncodeThread(void* args)
 			PRINT(("ERROR: outputPath failed InitCheck()\n"));
 			BString msg("Error creating path for: ");
 			msg << outputFile;
-			view->AlertUser(msg.String());
-			if (view->LockLooper()) {
-				BString remaining(STATUS_TRAILING_LABEL);
-				remaining << 0;
-				view->statusBar->Reset(STATUS_LABEL, remaining.String());
-				view->editorView->SetEnabled(true);
-				view->encodeButton->SetEnabled(view->listView->CountRows() > 0);
-				view->cancelButton->SetEnabled(false);
-				view->Invalidate();
-				menuBar->SetEnabled(true);
-				menuBar->Invalidate();
-				view->UnlockLooper();
-			}
-			settings->SetEncoding(false);
-			encoder->UninitEncoder();
-			system_beep(SYSTEM_BEEP_ENCODING_DONE);
+			view->AbortEncoding(menuBar, encoder, msg);
 			return B_ERROR;
 		}
 		outputFile = outputPath.Path();
@@ -930,44 +885,14 @@ AppView::EncodeThread(void* args)
 			PRINT(("ERROR: outputParent failed InitCheck()\n"));
 			BString msg("Error creating path for: ");
 			msg << outputFile;
-			view->AlertUser(msg.String());
-			if (view->LockLooper()) {
-				BString remaining(STATUS_TRAILING_LABEL);
-				remaining << 0;
-				view->statusBar->Reset(STATUS_LABEL, remaining.String());
-				view->editorView->SetEnabled(true);
-				view->encodeButton->SetEnabled(view->listView->CountRows() > 0);
-				view->cancelButton->SetEnabled(false);
-				view->Invalidate();
-				menuBar->SetEnabled(true);
-				menuBar->Invalidate();
-				view->UnlockLooper();
-			}
-			settings->SetEncoding(false);
-			encoder->UninitEncoder();
-			system_beep(SYSTEM_BEEP_ENCODING_DONE);
+			view->AbortEncoding(menuBar, encoder, msg);
 			return B_ERROR;
 		}
 		if (create_directory(outputParent.Path(), 0777) != B_OK) {
 			PRINT(("ERROR: failed to create directory\n"));
 			BString msg("Error creating path for: ");
 			msg << outputFile;
-			view->AlertUser(msg.String());
-			if (view->LockLooper()) {
-				BString remaining(STATUS_TRAILING_LABEL);
-				remaining << 0;
-				view->statusBar->Reset(STATUS_LABEL, remaining.String());
-				view->editorView->SetEnabled(true);
-				view->encodeButton->SetEnabled(view->listView->CountRows() > 0);
-				view->cancelButton->SetEnabled(false);
-				view->Invalidate();
-				menuBar->SetEnabled(true);
-				menuBar->Invalidate();
-				view->UnlockLooper();
-			}
-			settings->SetEncoding(false);
-			encoder->UninitEncoder();
-			system_beep(SYSTEM_BEEP_ENCODING_DONE);
+			view->AbortEncoding(menuBar, encoder, msg);
 			return B_ERROR;
 		}
 
@@ -1056,22 +981,7 @@ AppView::EncodeThread(void* args)
 					BString msg("The addon could not find the required executable.");
 					msg << "\n";
 					msg << "Please check the addon's dccumentation.\n";
-					view->AlertUser(msg.String());
-					if (view->LockLooper()) {
-						BString remaining(STATUS_TRAILING_LABEL);
-						remaining << 0;
-						view->statusBar->Reset(STATUS_LABEL, remaining.String());
-						view->editorView->SetEnabled(true);
-						view->encodeButton->SetEnabled(view->listView->CountRows() > 0);
-						view->cancelButton->SetEnabled(false);
-						view->Invalidate();
-						menuBar->SetEnabled(true);
-						menuBar->Invalidate();
-						view->UnlockLooper();
-					}
-					settings->SetEncoding(false);
-					encoder->UninitEncoder();
-					system_beep(SYSTEM_BEEP_ENCODING_DONE);
+					view->AbortEncoding(menuBar, encoder, msg);
 				}
 				return B_ERROR;
 			case FSS_INPUT_NOT_SUPPORTED: {
@@ -1131,22 +1041,7 @@ AppView::EncodeThread(void* args)
 					msg << "\n";
 					msg << errmsg;
 					msg << "Cannot continue.";
-					view->AlertUser(msg.String());
-					if (view->LockLooper()) {
-						BString remaining(STATUS_TRAILING_LABEL);
-						remaining << 0;
-						view->statusBar->Reset(STATUS_LABEL, remaining.String());
-						view->editorView->SetEnabled(true);
-						view->encodeButton->SetEnabled(view->listView->CountRows() > 0);
-						view->cancelButton->SetEnabled(false);
-						view->Invalidate();
-						menuBar->SetEnabled(true);
-						menuBar->Invalidate();
-						view->UnlockLooper();
-					}
-					settings->SetEncoding(false);
-					encoder->UninitEncoder();
-					system_beep(SYSTEM_BEEP_ENCODING_DONE);
+					view->AbortEncoding(menuBar, encoder, msg);
 				}
 				return B_ERROR;
 		}
