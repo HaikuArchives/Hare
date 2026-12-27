@@ -992,21 +992,7 @@ AppView::EncodeThread(void* args)
 					BAlert* alert = new BAlert("alert", msg.String(), YES, NO);
 					int32 button = alert->Go();
 					if (button == 1) {
-						if (view->LockLooper()) {
-							BString remaining(STATUS_TRAILING_LABEL);
-							remaining << 0;
-							view->statusBar->Reset(STATUS_LABEL, remaining.String());
-							view->editorView->SetEnabled(true);
-							view->encodeButton->SetEnabled(view->listView->CountRows() > 0);
-							view->cancelButton->SetEnabled(false);
-							view->Invalidate();
-							menuBar->SetEnabled(true);
-							menuBar->Invalidate();
-							view->UnlockLooper();
-						}
-						settings->SetEncoding(false);
-						encoder->UninitEncoder();
-						system_beep(SYSTEM_BEEP_ENCODING_DONE);
+						view->EndEncoding(menuBar, encoder);
 						return B_ERROR;
 					} else {
 						continue;
@@ -1014,22 +1000,8 @@ AppView::EncodeThread(void* args)
 				}
 			case FSS_CANCEL_ENCODING: {
 					PRINT(("User canceled encoding.\n"));
-					if (view->LockLooper()) {
-						BString remaining(STATUS_TRAILING_LABEL);
-						remaining << 0;
-						view->statusBar->Reset(STATUS_LABEL, remaining.String());
-						view->editorView->SetEnabled(true);
-						view->encodeButton->SetEnabled(view->listView->CountRows() > 0);
-						view->cancelButton->SetEnabled(false);
-						view->Invalidate();
-						menuBar->SetEnabled(true);
-						menuBar->Invalidate();
-						view->UnlockLooper();
-					}
-					settings->SetEncoding(false);
-					encoder->UninitEncoder();
+					view->EndEncoding(menuBar, encoder);
 					view->RemoveOutputs(outputFile, outputParent);
-					system_beep(SYSTEM_BEEP_ENCODING_DONE);
 				}
 				return B_OK;
 			case B_ERROR: {
