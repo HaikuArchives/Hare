@@ -48,6 +48,9 @@ private:
 	void AbortEncoding(BMenuBar* menuBar, AEEncoder* encoder, BString msg);
 	void EndEncoding(BMenuBar* menuBar, AEEncoder* encoder);
 	void AlertUser(const char* message);
+	int32 AlertTargetExist(const char* message, const char* overwrite,
+							const char* skip, const char* cancel);
+	bool CheckTargetExist();
 	static int32 EncodeThread(void* args);
 	PrefWindow* prefWin;
 	EncoderListView* listView;

@@ -28,6 +28,7 @@
 #include <ScrollBar.h>
 #include <ScrollView.h>
 #include <StatusBar.h>
+#include <StringList.h>
 #include <StringView.h>
 #include <String.h>
 #include <TextControl.h>
@@ -742,14 +743,107 @@ AppView::UpdateItem(BMessage* message)
 	return B_OK;
 }
 
+
+bool
+AppView::CheckTargetExist()
+{
+	PRINT(("AppView::CheckTargetExist()\n"));
+
+	int32 numRows = listView->CountRows();
+	int32 totalSelectedRows = 0;
+	int32 numExist = 0;
+	int32 selectedCount = 0;
+	BStringList ExistsList;
+	BRow* row = NULL;
+
+	while ((row = listView->CurrentSelection(row)) != NULL) {
+		selectedCount++;
+	}
+
+	for (int i = 0; i < numRows; i++) {
+		if ((listView->RowAt(i)->IsSelected()) || (selectedCount == 0)) {
+			totalSelectedRows++;
+			BStringField* trackdest;
+			trackdest = (BStringField*)listView->RowAt(i)->GetField(SAVE_AS_COLUMN_INDEX);
+			BPath pathtocheck;
+			pathtocheck = trackdest->String();
+			if (pathtocheck.InitCheck() != B_OK) {
+				continue;
+			}
+			BEntry entrytocheck(pathtocheck.Path());
+			if (entrytocheck.Exists()) {
+				numExist++;
+				ExistsList.Add(pathtocheck.Path());
+			}
+		}
+	}
+	if (numExist > 0) {
+		PRINT(("Target file(s) exist\n"));
+		BString msg(TARGET_TRACK_EXISTS);
+		msg << "\n";
+		int limit = min_c(3, numExist);
+		for (int i = 0; i < limit; i++) {
+			msg << ExistsList.StringAt(i) << "\n";
+		}
+		if (numExist > limit) {
+			msg << "and " << (numExist - limit) << " more.";
+		}
+		switch (AlertTargetExist(msg.String(), OVERWRITE_BTN, SKIP_BTN, CANCEL_BTN)) {
+			case 2:
+			// Cancel was selected, so don't encode anything
+				return false;
+			case 1:
+			// Skip
+				break;
+			case 0:
+			// Overwrite was selected so just go encode
+				return true;
+		}
+	} else {
+		// no existing targets were found so just go encode
+		return true;
+	}
+
+	for (int i = 0; i < numRows; i++) {
+		if (selectedCount == 0) {
+			listView->AddToSelection(listView->RowAt(i));
+			// if no rows were selected, select them all
+		}
+		if (listView->RowAt(i)->IsSelected()) {
+			BStringField* trackdest;
+			trackdest = (BStringField*)listView->RowAt(i)->GetField(SAVE_AS_COLUMN_INDEX);
+			BPath pathtocheck;
+			pathtocheck = trackdest->String();
+			if (pathtocheck.InitCheck() != B_OK) {
+				continue;
+			}
+			BEntry entrytocheck(pathtocheck.Path());
+			if (entrytocheck.Exists()) {
+				totalSelectedRows--;
+				listView->Deselect(listView->RowAt(i));
+				// skipping, so deselect the ones that exist
+			}
+		}
+	}
+	if (totalSelectedRows == 0) {
+		PRINT(("Skipping existing files results in no files to encode\n"));
+		BString msg(SKIP_ALL_TXT);
+		AlertUser(msg.String());
+	}
+	return (totalSelectedRows > 0);
+}
+
+
 void
 AppView::Encode()
 {
 	PRINT(("AppView::Encode()\n"));
 
-	thread_id thread = spawn_thread(AppView::EncodeThread, "_Encoder_",
-									B_NORMAL_PRIORITY, (void*)this);
-	resume_thread(thread);
+	if (CheckTargetExist()) {
+		thread_id thread = spawn_thread(AppView::EncodeThread, "_Encoder_",
+											B_NORMAL_PRIORITY, (void*)this);
+		resume_thread(thread);
+	}
 }
 
 int32
@@ -1119,6 +1213,19 @@ AppView::AlertUser(const char* message)
 	BAlert* alert = new BAlert("alert", message, OK, NULL, NULL, B_WIDTH_AS_USUAL,
 							   B_WARNING_ALERT);
 	alert->Go();
+}
+
+
+int32
+AppView::AlertTargetExist(const char* message, const char* overwrite,
+							const char* skip, const char* cancel)
+{
+	PRINT(("AppView::AlertTargetExist(const char*, const char*, const char*, const char*)\n"));
+	BAlert* alert = new BAlert("alert", message, overwrite, skip, cancel, B_WIDTH_AS_USUAL,
+								B_WARNING_ALERT);
+	alert->SetShortcut(2, B_ESCAPE);
+	// set the ESC key to point to Cancel
+	return alert->Go();
 }
 
 
