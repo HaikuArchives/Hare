@@ -11,11 +11,13 @@
 #define CANCEL_BTN "Cancel"
 #define APPLY_BTN "Apply"
 #define REVERT_BTN "Revert"
+#define SKIP_BTN "Skip"
+#define OVERWRITE_BTN "Overwrite"
 #define ENCODER_PATTERN_BTN "Use Encoder Pattern"
 
-#define STATUS_RIP_LABEL "Ripping Song: "
-#define STATUS_LABEL "Encoding Song: "
-#define STATUS_TRAILING_LABEL "Songs Remaining: "
+#define STATUS_RIP_LABEL "Ripping Track: "
+#define STATUS_LABEL "Encoding Track: "
+#define STATUS_TRAILING_LABEL "Tracks Remaining: "
 
 #define OK "Ok"
 #define YES "Yes"
@@ -61,5 +63,7 @@
 #define EDITOR_LABEL "Details Editor"
 
 #define REMOVED_TXT "One or more items in the list have been deleted.\nEncoding has been canceled."
+#define TARGET_TRACK_EXISTS "The following target track(s) already exist."
+#define SKIP_ALL_TXT "Skipping the existing files resulted in no files to encode. All files have been deselected."
 
 #endif
