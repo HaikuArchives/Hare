@@ -15,7 +15,7 @@ resource app_signature "application/x-vnd.haikuarchives.hare";
 
 resource app_version {
 	major  = 1,
-	middle = 2,
+	middle = 3,
 	minor  = 0,
 
 	variety = B_APPV_ALPHA,
