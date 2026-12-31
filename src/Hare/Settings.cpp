@@ -307,6 +307,6 @@ Settings::PrintToStream()
 	PRINT(("\tENCODER NAME = %s\n", encoderName));
 	PRINT(("\tADD_ON_DIR = %s\n", addonDirectory));
 	PRINT(("\tPATH_PATTERN = %s\n", pathPattern));
-	PRINT(("\tIS_ENCODING = %s\n", encoding));
+	PRINT(("\tIS_ENCODING = %d\n", encoding));
 	PRINT_OBJECT(columnsState);
 }
