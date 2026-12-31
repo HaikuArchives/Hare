@@ -217,6 +217,7 @@ AppView::MessageReceived(BMessage* message)
 		case PREFS_MSG: {
 			PrefWindow* prefWin = new PrefWindow();
 			prefWin->Show();
+			break;
 		}
 		case LIST_SELECTION_MSG: {
 			editorView->ListSelectionChanged(message);
