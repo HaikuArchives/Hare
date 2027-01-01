@@ -857,8 +857,8 @@ AppView::EncodeThread(void* args)
 	BMenuBar* menuBar = ((AppWindow*)view->Window())->MenuBar();
 
 	AEEncoder* encoder = settings->Encoder();
-	if (!encoder || (encoder->InitCheck() != B_OK)) {
-		if (!encoder) {
+	if ((encoder == NULL) || (encoder->InitCheck() != B_OK)) {
+		if (encoder == NULL) {
 			PRINT(("ERROR: no encoder loaded\n"));
 			BString msg("No encoder add-on is loaded.");
 			msg << "\n";
@@ -871,6 +871,7 @@ AppView::EncodeThread(void* args)
 			msg << "Please check the addon's documentation.\n";
 			view->AlertUser(msg.String());
 		}
+		settings->SetEncoding(false);
 		system_beep(SYSTEM_BEEP_ENCODING_DONE);
 		return B_ERROR;
 	}
