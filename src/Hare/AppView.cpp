@@ -858,7 +858,13 @@ AppView::EncodeThread(void* args)
 
 	AEEncoder* encoder = settings->Encoder();
 	if (!encoder || (encoder->InitCheck() != B_OK)) {
-		if (encoder->InitCheck() == FSS_EXE_NOT_FOUND) {
+		if (!encoder) {
+			PRINT(("ERROR: no encoder loaded\n"));
+			BString msg("No encoder add-on is loaded.");
+			msg << "\n";
+			msg << "Please check the add-ons folder next to Hare.\n";
+			view->AlertUser(msg.String());
+		} else if (encoder->InitCheck() == FSS_EXE_NOT_FOUND) {
 			PRINT(("ERROR: exe not found\n"));
 			BString msg("The addon could not find the required executable.");
 			msg << "\n";
